@@ -55,13 +55,13 @@
         phx-click="select_project"
         phx-value-id={project.id}
       ><span class="project-dot"></span>{project.title}</button>
-      <p :if={@projects == []} class="small muted">A fresh page. Start a project.</p>
+      <p :if={@projects == []} class="small muted">No projects</p>
     </div>
     <div class="sidebar-bottom">
       <button class="connect-button" phx-click="credentials"><span>⌘</span>
       Connect an agent <span>↗</span></button>
       <p class="local-status">
-        <span class="status-dot"></span> Self-hosted <span class="small">·</span> Your data
+        <span class="status-dot"></span> Local instance
       </p>
       <.form for={%{}} action={~p"/logout"}>
         <button type="submit" class="signout">Sign out</button>
@@ -102,46 +102,21 @@
     </div>
 
     <section :if={@project == nil} class="welcome">
-      <p class="eyebrow">A PLACE FOR PEOPLE AND AGENTS</p><h1>A clearer view of agent work.</h1>
-      <p class="welcome-copy">
-        See the outcome. Review the changes.<br />Follow every decision back to where it began.
-      </p>
+      <h1>No projects</h1>
       <div class="welcome-actions">
         <button class="button primary" phx-click="new_record" phx-value-kind="project">Create a project
         <span>→</span></button><button
           id="seed-demo"
           class="button secondary"
           phx-click="seed_demo"
-        >Explore a sample workspace</button>
+        >Add sample project</button>
       </div>
-      <div class="welcome-notes">
-        <div>
-          <span>01</span><h3>One shared context</h3><p>
-            Documents, requests, and dates stay connected.
-          </p>
-        </div><div>
-          <span>02</span><h3>Changes you can inspect</h3><p>
-            Private drafts. Real diffs. An explicit approval.
-          </p>
-        </div><div>
-          <span>03</span><h3>A trail, not a black box</h3><p>
-            The request, the inputs, the checks, the outcome.
-          </p>
-        </div>
-      </div>
-      <p class="small muted">
-        Sample content is created locally only when you choose to explore it. No model or provider is connected.
-      </p>
     </section>
 
     <div :if={@project} class="workspace-content">
       <section class="page-heading">
         <div>
-          <p class="eyebrow">
-            {String.upcase(@tab)} <span class="heading-divider">/</span> {@project.title}
-          </p><h1>{title(@tab)}</h1><p class="muted">
-            One shared context. Clear changes. The final say stays with you.
-          </p>
+          <h1>{title(@tab)}</h1>
         </div><div class="heading-actions">
           <button
             :if={@tab in ["board", "calendar"]}
@@ -160,9 +135,9 @@
 
       <section class="project-strip">
         <div>
-          <span class="project-strip-label">SHARED PROJECT RECORD</span><strong>{@project.title}</strong><small>Revision {@project.version} · {length(
-            @tasks
-          )} tasks · {length(@documents)} documents</small>
+          <strong>{@project.title}</strong><small>Revision {@project.version} · {length(@tasks)} tasks · {length(
+            @documents
+          )} documents</small>
         </div>
         <form
           id="project-form"
@@ -170,8 +145,7 @@
           phx-submit="project_save"
           class="date-form"
         >
-          <label for="launch-date">Launch date
-          <span class="reference-label">↗ linked everywhere</span></label><div>
+          <label for="launch-date">Launch date</label><div>
             <input type="date" id="launch-date" name="project[launch_date]" value={@project_date} /><button
               class="button small-button secondary"
               type="submit"
@@ -235,7 +209,7 @@
             :if={not Enum.any?(@tasks, &(Map.get(&1.fields, "status", "open") == status))}
             class="empty-lane"
           >
-            Room for what's next.
+            No tasks
           </div>
         </div>
       </section>
@@ -243,9 +217,7 @@
       <section :if={@tab == "calendar"} id="calendar" class="calendar-panel">
         <% {month, days} = calendar_days(@project) %>
         <header class="section-header">
-          <h2>{month}</h2><p class="small muted">
-            Tasks read their date from the same project record.
-          </p>
+          <h2>{month}</h2>
         </header>
         <div class="calendar-week">
           <span :for={day <- ~w(Mon Tue Wed Thu Fri Sat Sun)}>{day}</span>
@@ -284,7 +256,7 @@
         <div :if={@document} class="document-reader">
           <header>
             <div>
-              <p class="eyebrow">PUBLISHED DOCUMENT</p><h2>{@document.title}</h2><p class="small muted">
+              <h2>{@document.title}</h2><p class="small muted">
                 Revision {@document.version} · {time_label(@document.updated_at)}
               </p>
             </div><a class="text-link" href={~p"/documents/#{@document.id}/export"}>Export .md ↗</a>
@@ -294,16 +266,16 @@
             phx-submit="create_draft"
             class="start-draft-form"
           >
-            <label for="draft-task">Link this draft to a work request</label><select
+            <label for="draft-task">Task</label><select
               name="task_id"
               id="draft-task"
             ><option :for={task <- @tasks} value={task.id}>{task.title}</option></select><button
               id="start-draft"
               class="button primary"
               type="submit"
-            >Start a private draft <span>→</span></button>
+            >Start draft <span>→</span></button>
           </form><p :if={@tasks == []} class="small muted">
-            Create a task before starting a draft, so its purpose stays traceable.
+            Create a task before starting a draft.
           </p>
         </div>
       </section>
@@ -327,9 +299,7 @@
           </p><button class="text-link" phx-click="tab" phx-value-tab="documents">Open documents →</button>
         </div>
         <div :if={@review == nil} class="review-empty">
-          <span class="review-empty-symbol">⇄</span><h2>A second look changes everything.</h2><p class="muted">
-            Choose a draft to inspect its outcome,<br />review the difference, and follow its history.
-          </p>
+          <span class="review-empty-symbol">⇄</span><h2>Select a draft</h2>
         </div>
         <div :if={@review} id="review-panel" class="review-main">
           <header class="review-title">
@@ -394,7 +364,7 @@
           </div>
           <div :if={@review.draft.status == "published"} class="published-banner">
             <span>✓</span><div>
-              <strong>Published to document revision {@review.draft.published_version}</strong><small>No Git merge or deployment. The original inputs and approval remain in the trace.</small>
+              <strong>Published to document revision {@review.draft.published_version}</strong><small>No Git merge or deployment.</small>
             </div>
           </div>
           <div class="diff-toolbar">
@@ -454,7 +424,7 @@
             class="proposal-editor"
             open={@editor_dirty or (@review.additions == 0 and @review.deletions == 0)}
           >
-            <summary>Edit the proposal <span>Human edits are tracked too</span></summary><form
+            <summary>Edit proposal</summary><form
               id="proposal-form"
               phx-change="editor_change"
               phx-submit="save_proposal"
@@ -518,7 +488,7 @@
               <header class="section-header">
                 <h3>Checks &amp; evidence</h3><span class="small muted">server-run</span>
               </header><p :if={@review.draft.checks == []} class="small muted">
-                No checks run. An explanation is not evidence.
+                No checks run.
               </p><div :for={check <- @review.draft.checks} class="evidence-check">
                 <span class={if check["passed"], do: "check-pass", else: "check-fail"}>{if check[
                                                                                              "passed"
@@ -534,7 +504,7 @@
               </div>
             </section><section class="input-panel">
               <header class="section-header">
-                <h3>Pinned inputs</h3><span class="small muted">inspect original</span>
+                <h3>Pinned inputs</h3>
               </header><p class="request-text">{@review.task.title}</p><p class="small muted">
                 {@review.task.fields["acceptance"]}
               </p><button
@@ -560,9 +530,7 @@
           </div>
           <section class="trace-section">
             <header class="section-header">
-              <h3>The backward trace</h3><p class="small muted">
-                Every step remains inspectable.
-              </p>
+              <h3>History</h3>
             </header><ol id="trace-list" class="trace-list">
               <li :for={event <- @review.events}>
                 <span class="trace-dot"></span><button
@@ -582,7 +550,7 @@
               <label class="sr-only" for="comment-text">Review comment</label><textarea
                 id="comment-text"
                 name="comment[text]"
-                placeholder="Leave a question, decision, or review note…"
+                placeholder="Review note"
                 rows="2"
               >{@comment_text}</textarea><button
                 type="submit"
@@ -613,7 +581,7 @@
   <aside :if={@detail} id="detail-panel" class="detail-panel">
     <header>
       <div>
-        <p class="eyebrow">INSPECT THE ORIGINAL</p><h2>{@detail.title}</h2>
+        <h2>{@detail.title}</h2>
       </div><button class="icon-button" phx-click="close_detail" aria-label="Close inspection">×</button>
     </header><pre>{pretty(@detail.data)}</pre>
   </aside>
@@ -631,7 +599,7 @@
     <section class="modal-card">
       <header>
         <div>
-          <p class="eyebrow">SHARED WORKSPACE RECORD</p><h2 id="record-modal-title">
+          <h2 id="record-modal-title">
             New {@modal}
           </h2>
         </div><button class="icon-button" phx-click="close_modal" aria-label="Close">×</button>
@@ -664,7 +632,7 @@
           id="record-owner"
           name="record[owner]"
           value={@record_values["owner"]}
-        /><label :if={@modal == "task"} for="record-acceptance">What does a good outcome look like?</label><textarea
+        /><label :if={@modal == "task"} for="record-acceptance">Acceptance criteria</label><textarea
           :if={@modal == "task"}
           id="record-acceptance"
           name="record[acceptance]"
@@ -692,7 +660,7 @@
     <section class="modal-card">
       <header>
         <div>
-          <p class="eyebrow">YOUR AGENT. THE SAME CONTEXT.</p><h2 id="credentials-title">
+          <h2 id="credentials-title">
             Connect an agent
           </h2>
         </div><button class="icon-button" phx-click="close_modal" aria-label="Close">×</button>

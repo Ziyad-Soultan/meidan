@@ -7,7 +7,7 @@ Executed against the local application on 2026-11-07. The repository remains pri
 The container-local Elixir toolchain and a real PostgreSQL test database returned:
 
 ```text
-62 tests, 0 failures
+63 tests, 0 failures
 ```
 
 `mix format --check-formatted` and `mix compile --warnings-as-errors` passed. Prettier checks passed for the application CSS, browser JavaScript, and Compose configuration. No hosted CI workflow has been configured.
@@ -39,6 +39,14 @@ No JavaScript page errors or third-party requests were observed in the instrumen
 The multi-stage Docker build created an Elixir release and fingerprinted browser assets. Compose startup applied migrations to fresh named volumes; both app and PostgreSQL became healthy. `GET /health` returned HTTP 200 with `{"status":"ok"}`. The same browser storyboard passed against that packaged release.
 
 Readback of the running container confirmed UID/GID 1000, a read-only root filesystem, a writable state volume, dropped capabilities, no-new-privileges, and a host binding of **127.0.0.1:4140 only**. PostgreSQL has no published host port. The local runtime environment file is mode 0600.
+
+## Plain copy and project demo
+
+After the UI copy cleanup, 63 ExUnit tests pass. Page headings are Board, Calendar, Documents, Reviews, and Activity; promotional subtitles and empty-state slogans are removed. Useful revision, identity, permission, and stale-input information remains.
+
+The live `Meidan · demo` project contains 14 tasks (5 to do, 2 in progress, 3 in review, 4 done), four documents, and three unapproved proposals. It is explicitly illustrative: dates are not release promises, assignee labels are not user accounts, and proposed tags/mentions are not implemented features. The setup credential was revoked after seeding.
+
+`test/browser/demo_workspace.py` passed against the packaged app without editing the data, running checks, approving, or publishing. It verified populated columns, document content, a checked proposal, an unchecked proposal, a deliberately stale proposal, and desktop/narrow layouts. No page errors or third-party requests were observed in that browser context. The screenshots now show this seeded project; the earlier publication workflow above used its own test project.
 
 ## Not verified or implemented
 

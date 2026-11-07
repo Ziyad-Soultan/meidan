@@ -1,0 +1,120 @@
+{
+  "marker": "meidan-project-demo-v1",
+  "label": "Illustrative demo, not actual assignments or release commitments",
+  "project": {
+    "title": "Meidan · demo",
+    "initial_target": "2026-11-21",
+    "current_target": "2026-11-24"
+  },
+  "tasks": [
+    {
+      "title": "Build the review lifecycle",
+      "status": "done",
+      "owner_label": "Astro",
+      "due_date": "2026-11-04",
+      "acceptance": "Versioned records, pinned inputs, checks, approval, and publication are working in the first slice."
+    },
+    {
+      "title": "Add task-attempt worktrees",
+      "status": "done",
+      "owner_label": "Astro",
+      "due_date": "2026-11-05",
+      "acceptance": "Each proposal has its own Git worktree; competing attempts do not share working files."
+    },
+    {
+      "title": "Package the local Phoenix release",
+      "status": "done",
+      "owner_label": "Astro",
+      "due_date": "2026-11-06",
+      "acceptance": "The packaged app and PostgreSQL are healthy; runtime state is outside the source checkout."
+    },
+    {
+      "title": "Verify the launch-date workflow",
+      "status": "done",
+      "owner_label": "Astro",
+      "due_date": "2026-11-07",
+      "acceptance": "The initial slice passed 62 tests and its real Chromium storyboard at commit 87e6a1b."
+    },
+    {
+      "title": "Define people and task assignment",
+      "status": "in_progress",
+      "owner_label": "Ziyad",
+      "due_date": "2026-11-10",
+      "acceptance": "Specify real members, accountable assignees, and agent contributors. Current owner values are labels only."
+    },
+    {
+      "title": "Define project-scoped tags",
+      "status": "in_progress",
+      "owner_label": "Astro",
+      "due_date": "2026-11-11",
+      "acceptance": "Design tag identity, names, colors, uniqueness within a project, rename behavior, and filtering. Not implemented."
+    },
+    {
+      "title": "Review the task model proposal",
+      "status": "review",
+      "owner_label": "Ziyad",
+      "due_date": "2026-11-13",
+      "acceptance": "Inspect the proposed task fields and relationships in Reviews. The draft is unapproved demo content."
+    },
+    {
+      "title": "Review the agent connection guide",
+      "status": "review",
+      "owner_label": "Ziyad",
+      "due_date": "2026-11-14",
+      "acceptance": "Separate the current HTTP interface from the proposed real-client handoff. No provider integration is claimed."
+    },
+    {
+      "title": "Choose the next working milestone",
+      "status": "review",
+      "owner_label": "Ziyad",
+      "due_date": null,
+      "acceptance": "Compare the proposal with the current project target. This draft is deliberately stale for inspection."
+    },
+    {
+      "title": "Add mentions to task comments",
+      "status": "open",
+      "owner_label": "",
+      "due_date": "2026-11-15",
+      "acceptance": "Resolve mentions to workspace members. Do not treat matching display names as identity or imply notifications already exist."
+    },
+    {
+      "title": "Connect the first real agent client",
+      "status": "open",
+      "owner_label": "Astro",
+      "due_date": "2026-11-17",
+      "acceptance": "Propose and revise a real task through the shared workspace with one supported client before promising all-agent support."
+    },
+    {
+      "title": "Drill backup and restore",
+      "status": "open",
+      "owner_label": "Astro",
+      "due_date": "2026-11-18",
+      "acceptance": "Restore both PostgreSQL and worktree state into an isolated instance and verify the review history."
+    },
+    {
+      "title": "Design a portable workspace export",
+      "status": "open",
+      "owner_label": "",
+      "due_date": "2026-11-19",
+      "acceptance": "Include records, relationships, revisions, and provenance alongside Markdown. A document export is not a workspace backup."
+    },
+    {
+      "title": "Scope agent access by project",
+      "status": "open",
+      "owner_label": "Ziyad",
+      "due_date": null,
+      "acceptance": "Define project read/propose permissions and credential revocation. Current valid agents can read the whole workspace."
+    }
+  ],
+  "documents": {
+    "Project brief": "# Meidan\n\nDemo workspace based on the project we are building. Dates, task states, and assignee labels are illustrative; they are not team accounts or delivery promises.\n\n## Current prototype\n\nElixir, Phoenix LiveView, and PostgreSQL. Documents and tasks share project records. A draft pins its inputs, records changes in a task-specific worktree, and requires separate checks, approval, and publication.\n\n## Next product work\n\nMake tasks useful for real project work: people, project-scoped tags, task detail, dates, priority, and comments. These are proposed next steps, not completed features.\n\n## Boundaries\n\nNo full MCP transport, provider execution, project-level agent permissions, or enterprise identity yet. The app does not launch an agent when a task is assigned.\n\n## Try the demo\n\nUse Board to inspect the work. Use Reviews for a checked task-model proposal, an unchecked connection-guide proposal, and a deliberately stale milestone proposal. None has been approved or published by the seed.\n",
+    "Task model": "# Task model\n\n## Current fields\n\nA task has a title, status, free-text owner label, optional date, and acceptance criteria. It belongs to one project. A missing task date reads the project date.\n\n## Current limits\n\nNo workspace member directory, typed assignees, project tags, priority, task checklist, task comments, or mention notifications. Review notes belong to drafts, not general tasks.\n\n## Decision needed\n\nAgree on the task detail view and relationships before expanding the board controls.\n",
+    "Agent connection guide": "# Agent connection guide\n\n## Working today\n\nAn external tool can use a revocable bearer credential to read shared context and propose document changes over HTTP. It cannot approve, publish, or directly edit shared records.\n\n## Not wired yet\n\nThere is no MCP transport or built-in provider execution. Choosing an assignee label does not run Codex, Claude Code, or Copilot.\n\n## First integration test\n\nChoose one real client, let it read a task and create a proposal, then review that proposal in Meidan. Add a second client only after the first path works.\n",
+    "Milestone plan": "# Next milestone\n\nDemo planning snapshot. The original illustrative project target was 2026-11-21; this is not a release promise.\n\n## Proposed scope\n\nImprove task detail and assignment, then connect one real agent client.\n\n## Review exercise\n\nThe linked draft intentionally retains the original target while the shared project date changes. Inspect the warning and pinned revision before refreshing it.\n"
+  },
+  "proposed_bodies": {
+    "stale_milestone": "# Next milestone\n\nDemo proposal: complete the task-model design by 2026-11-21.\n\n## Scope\n\nBuild a useful task detail view, define real assignees and project-scoped tags, and test one agent connection. No deployment or external provider call is authorized by this document.\n",
+    "checked_task_model": "# Task model\n\n## Proposed task detail\n\nTitle, description, status, accountable assignee, contributors, priority, due date, project tags, checklist, comments, and linked proposals. This is a proposal, not implemented functionality.\n\n## People and agents\n\nAssignees point to real workspace members, not typed names. Record an agent connection separately from the human accountable for the task. Assignment does not execute an agent.\n\n## Project tags\n\nEach tag has a stable ID, a project, a name, and a color. Names are unique within their project. Renaming a tag keeps existing task links intact. Start with board filtering; defer arbitrary custom-field machinery.\n\n## Mentions\n\nResolve a mention to a member ID. Begin in task comments. Notifications and permission checks must be explicit; a highlighted name alone is not a working mention system.\n\n## Review links\n\nA task links to its proposals and published results. Keep the original request and acceptance criteria visible during review.\n",
+    "unchecked_agent_guide": "# Agent connection guide\n\n## Working today\n\nAn external tool can use a revocable bearer credential to read shared context and propose document changes over HTTP. It cannot approve, publish, or directly edit shared records.\n\n## Not wired yet\n\nThere is no MCP transport or built-in provider execution. Choosing an assignee label does not run Codex, Claude Code, or Copilot.\n\n## First integration test\n\nChoose one real client, let it read a task and create a proposal, then review that proposal in Meidan. Add a second client only after the first path works.\n\n## Proposed cross-client acceptance test\n\nOne client starts a proposal; another continues the same draft using its current revision. A person changes an input, the draft becomes stale, and publication stays blocked until it is refreshed and reviewed. This is the next integration test, not a claim that two providers have already run.\n"
+  }
+}

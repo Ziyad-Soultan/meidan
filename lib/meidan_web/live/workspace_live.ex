@@ -95,7 +95,7 @@ defmodule MeidanWeb.WorkspaceLive do
          socket
          |> assign(project_dirty: false)
          |> sync()
-         |> put_flash(:info, "Launch date updated. Every linked view uses the same record.")}
+         |> put_flash(:info, "Launch date updated.")}
 
       {:error, e} ->
         {:noreply, error(socket, e)}
@@ -421,11 +421,11 @@ defmodule MeidanWeb.WorkspaceLive do
   defp title(tab),
     do:
       %{
-        "board" => "The work, in view.",
-        "calendar" => "One date. Every reference.",
-        "documents" => "A shared place to think.",
-        "reviews" => "See exactly what changed.",
-        "activity" => "Follow the work backwards."
+        "board" => "Board",
+        "calendar" => "Calendar",
+        "documents" => "Documents",
+        "reviews" => "Reviews",
+        "activity" => "Activity"
       }[tab]
 
   defp status_label(status),

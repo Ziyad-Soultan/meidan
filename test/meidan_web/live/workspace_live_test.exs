@@ -35,11 +35,36 @@ defmodule MeidanWeb.WorkspaceLiveTest do
 
   test "empty workspace requires an explicit action before adding sample content", %{conn: conn} do
     {:ok, view, html} = live(conn, "/")
-    assert html =~ "A clearer view of agent work"
+    assert html =~ "No projects"
     assert Workspace.snapshot().records == []
     view |> element("#seed-demo") |> render_click()
     assert render(view) =~ "The next chapter"
     assert length(Workspace.snapshot().records) == 3
+  end
+
+  test "navigation uses plain headings without promotional subtitles", %{conn: conn} do
+    fixture()
+    {:ok, view, _} = live(conn, "/")
+
+    for {tab, label} <- [
+          {"board", "Board"},
+          {"calendar", "Calendar"},
+          {"documents", "Documents"},
+          {"reviews", "Reviews"},
+          {"activity", "Activity"}
+        ] do
+      view |> element("#nav-#{tab}") |> render_click()
+      assert has_element?(view, ".page-heading h1", label)
+      refute has_element?(view, ".page-heading p")
+      refute render(view) =~ "The final say stays with you"
+    end
+
+    view |> element("#nav-reviews") |> render_click()
+    assert has_element?(view, ".review-empty h2", "Select a draft")
+    refute render(view) =~ "A second look changes everything"
+    login = conn |> get("/login") |> html_response(200)
+    refute login =~ "YOUR WORK, WITH A CLEARER VIEW"
+    refute login =~ "A place for people and agents to work"
   end
 
   test "a human can create a real project without using demo content", %{conn: conn} do

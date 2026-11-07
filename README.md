@@ -12,7 +12,7 @@ A self-hosted workspace for reviewing agent proposals and tracing approved chang
 - Server-run checks, digest-bound owner approval, and a separate publication action. Publication updates a workspace document; it does not merge code or deploy anything.
 - Revocable agent credentials and a provider-neutral HTTP interface. Agents can read and propose, but cannot approve, publish, or directly edit shared records.
 
-![The review screen](docs/assets/review.png)
+![The demo board](docs/assets/board.png)
 
 ## Run locally
 
@@ -49,6 +49,10 @@ docker compose --env-file "$HOME/.local/share/meidan/local.env" stop
 5. Publish. Open the backward trace and export the resulting document as Markdown.
 
 Checks verify revision consistency, file/proposal agreement, Git whitespace, and the document-only change set. They do **not** prove the wording is correct or that a task is complete. Refreshing inputs alone does not fix stale prose.
+
+## Project demo
+
+The local development instance includes **Meidan · demo**: 14 tasks, four documents, and three unapproved review scenarios based on this project. Select it in the sidebar. Dates and assignee labels are illustrative, not release commitments or real member accounts. See [the demo walkthrough](docs/demo-workspace.md).
 
 ## Verification and scope
 
