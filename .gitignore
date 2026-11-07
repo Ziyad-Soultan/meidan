@@ -1,0 +1,34 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+.claude/settings.local.json
+
+# OS and editor residue
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+*.rej
+
+# Agent/runtime state and disposable artifacts
+.worktrees/
+worktrees/
+.hermes/
+.tools/
+.cache/
+*.log
+__pycache__/
+.venv/
+venv/
+node_modules/
+dist/
+build/
+coverage/
