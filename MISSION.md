@@ -34,4 +34,4 @@ A shared scratchpad is not automatically trustworthy memory. Distinguish approve
 
 ## Current commitment
 
-Preserve this direction in documentation. Test the review experience before choosing architecture. Build nothing until Ziyad explicitly authorizes implementation.
+Ziyad has authorized a first local review prototype. Preserve this direction while implementing the bounded slice described in the implementation plan. Wider product scope, production deployment, and licensing still require a decision.

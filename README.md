@@ -1,27 +1,61 @@
 # Meidan
 
-A shared workspace where people can inspect agent outcomes, review changes, and trace how work happened.
+A self-hosted workspace for reviewing agent proposals and tracing approved changes back to their request and inputs.
 
-**Status: documentation only. Implementation is not authorized yet.**
+**Status: working, single-owner local prototype.** The application is Elixir + Phoenix LiveView + PostgreSQL. The repository remains private. Meidan is a working name; the open-source license is undecided.
 
-Meidan is a working name, not a final brand. The repository is private while the idea is developed. The intended direction is open source and self-hostable; no license has been selected and no software has been built.
+## What works
 
-## The product in one sentence
+- Shared projects, documents, task boards, and a calendar. Tasks without their own date read the project's current launch date.
+- A private Git worktree per document draft, with split/inline, unified, and basic rendered-text comparisons.
+- Pinned input revisions, stale-input warnings, explicit refresh, human editing, review notes, and inspectable history.
+- Server-run checks, digest-bound owner approval, and a separate publication action. Publication updates a workspace document; it does not merge code or deploy anything.
+- Revocable agent credentials and a provider-neutral HTTP interface. Agents can read and propose, but cannot approve, publish, or directly edit shared records.
 
-Give people one place to see proposed outcomes, review powerful diffs, intervene, and trace every published change back to its request and evidence, regardless of which agent did the work.
+![The review screen](docs/assets/review.png)
 
-The workspace should connect documents, tasks, decisions, boards, and calendars. A reference should point to the same underlying record wherever it appears. File-based work can happen in a task-specific draft backed by a Git worktree, without requiring the reviewer to understand Git.
+## Run locally
 
-## Read next
+Requires Docker with Compose and OpenSSL. The image builds the Elixir release and browser assets; you do not need Elixir, Node, or Python on the host to run the application.
 
-- [Mission](MISSION.md): users, purpose, priorities, and product boundaries.
-- [Agent guidelines](AGENTS.md): the current authorization gate and contribution workflow.
-- [Shared vocabulary](CONTEXT.md): the meaning of project terms.
-- [Review workflow](docs/review-workflow.md): the proposed draft, review, provenance, and publication contract.
-- [Open questions](docs/open-questions.md): decisions deliberately left unresolved.
+1. Generate a private installation environment. Existing files are never overwritten:
 
-## Current scope
+   ```sh
+   sh bin/setup-env "$HOME/.local/share/meidan/local.env"
+   ```
 
-This repository contains project documents and lightweight agent entrypoints. There is no application, executable prototype, dependency manifest, CI workflow, or deployment configuration. There are no build or test commands. The guidelines describe intended behavior, not implemented enforcement.
+2. Build and start the workspace:
 
-The next milestone is an agreed review storyboard and acceptance criteria, not a technology stack or application scaffold.
+   ```sh
+   docker compose --env-file "$HOME/.local/share/meidan/local.env" up --build -d
+   ```
+
+3. Open http://127.0.0.1:4140 on the Docker host. Sign in with `MEIDAN_OWNER_TOKEN` from that private environment file. Create a project or explicitly load the sample workspace.
+
+The port is published on loopback only. Use an SSH local forward for another computer. Database and workspace state live in separate named volumes; neither is included in Git. Startup applies migrations. Read [operations and security](docs/operations.md) before changing networking, upgrading, or backing up.
+
+Stop without deleting data:
+
+```sh
+docker compose --env-file "$HOME/.local/share/meidan/local.env" stop
+```
+
+## Try the review workflow
+
+1. Create a project with a launch date, a task with acceptance criteria, and a document mentioning the date.
+2. Start a draft from Documents, or let an HTTP client propose one using [the agent interface](docs/agent-api.md).
+3. Change the project date in another browser session. Board/calendar references update; the draft becomes stale. Its prose is not silently rewritten.
+4. Inspect its pinned original, refresh inputs explicitly, and edit the wording. Run checks, inspect the diff and outcome, then approve.
+5. Publish. Open the backward trace and export the resulting document as Markdown.
+
+Checks verify revision consistency, file/proposal agreement, Git whitespace, and the document-only change set. They do **not** prove the wording is correct or that a task is complete. Refreshing inputs alone does not fix stale prose.
+
+## Verification and scope
+
+See [verification](docs/verification.md) for executed tests and browser evidence. With the documented Elixir/PostgreSQL development environment, run `mix format --check-formatted`, `MIX_ENV=test mix compile --warnings-as-errors`, and `mix test`. The optional [Playwright harness](test/browser/storyboard.py) uses Python as a test client only; the application has no Python runtime dependency.
+
+This is not an enterprise-ready Notion replacement. There is one owner and one workspace, no per-project agent permissions, no MCP transport, no provider execution, no arbitrary repository execution, and no deployment engine. Markdown rendering is deliberately basic and escapes imported HTML. Git worktrees are not security sandboxes.
+
+The workspace makes no model calls. An external agent may still send the context it reads to its provider. Self-hosting storage alone does not guarantee local inference or zero network egress.
+
+[Mission](MISSION.md) · [Agent guidelines](AGENTS.md) · [Vocabulary](CONTEXT.md) · [Review contract](docs/review-workflow.md) · [Open questions](docs/open-questions.md) · [Stack decision](docs/adr/0001-local-review-prototype.md)

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Generate installation secrets, without printing their values or replacing files.
+set -eu
+command -v openssl >/dev/null 2>&1 || { printf '%s\n' 'OpenSSL is required.' >&2; exit 1; }
+target=${1:-.env}
+if [ -e "$target" ]; then
+  printf 'Refusing to replace existing environment file: %s\n' "$target" >&2
+  exit 1
+fi
+umask 077
+mkdir -p "$(dirname "$target")"
+db=$(openssl rand -hex 24)
+owner=$(openssl rand -hex 32)
+secret=$(openssl rand -hex 64)
+(set -C; printf 'MEIDAN_DB_PASSWORD=%s\nMEIDAN_OWNER_TOKEN=%s\nSECRET_KEY_BASE=%s\nMEIDAN_PORT=4140\n' "$db" "$owner" "$secret" > "$target")
+printf 'Created private environment file: %s\n' "$target"

@@ -1,6 +1,6 @@
 # Review workflow
 
-Status: proposed product contract, not an implementation specification.
+Status: product contract. The bounded document-review slice is implemented; broader repository, record-diff, execution, and recovery capabilities remain future work. See [verification](verification.md) for the exercised subset.
 
 Use [the glossary](../CONTEXT.md) for definitions and [the mission](../MISSION.md) for priorities.
 
@@ -64,4 +64,4 @@ Use non-sensitive test material:
 4. The draft is marked stale. The agent refreshes its proposal, and the reviewer sees the revised page and relevant differences.
 5. The reviewer approves the specified page change. Publication and any separate merge or deployment are recorded with their actual outcomes.
 
-This storyboard is a candidate for validation. It does not authorize building a prototype.
+This storyboard is authorized for the first local prototype. Its browser test uses a deterministic authenticated HTTP client, not a live model provider. That proves the context/review contract without claiming provider execution or semantic validation of the prose.

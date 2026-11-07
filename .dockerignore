@@ -1,0 +1,7 @@
+.git
+_build
+deps
+.state
+.env*
+node_modules
+.DS_Store

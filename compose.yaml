@@ -1,0 +1,59 @@
+name: meidan
+services:
+  db:
+    image: postgres:17-alpine@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac
+    environment:
+      POSTGRES_DB: meidan
+      POSTGRES_USER: meidan
+      POSTGRES_PASSWORD: ${MEIDAN_DB_PASSWORD:?Run bin/setup-env first}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U meidan -d meidan"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: "no"
+  app:
+    image: meidan:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${MEIDAN_PORT:-4140}:4000"
+    environment:
+      DATABASE_URL: ecto://meidan:${MEIDAN_DB_PASSWORD:?Run bin/setup-env first}@db/meidan
+      MEIDAN_OWNER_TOKEN: ${MEIDAN_OWNER_TOKEN:?Run bin/setup-env first}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Run bin/setup-env first}
+      PHX_HOST: localhost
+      PHX_SERVER: "true"
+      MEIDAN_BIND_ALL: "1"
+      MEIDAN_DATA_DIR: /var/lib/meidan
+      TMPDIR: /var/lib/meidan/tmp
+      ERL_FLAGS: "+S 4:4"
+    volumes:
+      - workspace:/var/lib/meidan
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "curl",
+          "--fail",
+          "--silent",
+          "--show-error",
+          "http://127.0.0.1:4000/health",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: "no"
+volumes:
+  database:
+  workspace:

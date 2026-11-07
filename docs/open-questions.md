@@ -1,35 +1,34 @@
 # Open questions
 
-These questions are intentionally unresolved. They are not blockers to the documentation scaffold. Ask before a future implementation depends on an answer.
+## Settled for the local prototype
+
+The first outcome is a document proposal linked to a task and project. Elixir + Phoenix LiveView + PostgreSQL is the approved stack. PostgreSQL owns canonical records and revisions; Markdown exports and Git worktrees are explicit representations. Input/target revision changes block approval and publication. Refresh never silently rewrites prose. Agent access is authenticated HTTP with propose-only authority; model execution is outside this slice.
+
+These decisions are bounded to the prototype. They do not settle the broader product or public release.
 
 ## Product validation
 
-- Which reviewable outcome should the first prototype support: documents, structured records, repository files, or a deliberately small combination?
-- Which team and real handoff will test whether the workflow is useful without copying context?
-- Which existing project should be evaluated as a foundation before starting a new implementation?
+- Which real team and cross-agent handoff will use this repeatedly without copying context?
+- Does the review-first approach beat adapting an existing self-hosted workspace?
+- Which diff representation helps nontechnical reviewers evaluate structured records or repository changes next?
 
 ## Review and provenance
 
-- What is the smallest evidence record that makes an outcome understandable without collecting private transcripts?
-- Which input changes block approval, and which only produce a warning?
-- How do direct human edits, partial approval, competing drafts, and permission changes affect an attempt?
+- How should partial approval and multiple-document proposals work?
+- How should actual provider runs be connected to the current attempt correlation IDs without collecting private reasoning?
+- Which kinds of restoration can be supported honestly after publication?
 
-## Storage and integration
+## Storage, integration, and security
 
-- What is authoritative for prose, structured records, relationships, and history? How will portable Markdown coexist with version-aware writes?
-- How are stable references represented, including references pinned to an older revision?
-- Which clients and authentication modes must work in the first supported integration set?
-
-## Execution and privacy
-
-- Is the first milestone context/review only, or does it include an optional execution connection?
-- Where do agents run, how are worktrees managed, and what provides actual execution isolation?
-- What leaves the network in each supported configuration? What must be disabled or supplied locally for a fully local deployment?
+- What complete portable export should accompany Markdown, including relationships and history?
+- Which MCP clients and credential scopes should be supported first?
+- What provides project-level agent isolation, multi-user identity, and secure execution if execution is added?
+- What inference/egress configurations must be supported for a fully local installation?
 
 ## Release decisions
 
-- Which open-source license fits the intended collaboration and commercial model? Choose before public release or inviting outside contributions.
-- What are the first supported deployment and recovery paths?
-- Is Meidan retained as the public name? It is a placeholder today.
+- Which open-source license fits the intended collaboration and commercial model? Choose before public release or outside contributions.
+- Which platforms and upgrade/recovery paths should be supported beyond the tested local Linux Docker setup?
+- Is Meidan retained as the public name?
 
-The technology stack, license, pricing, architecture, and release schedule have not been selected. Implementation requires explicit approval from Ziyad.
+The repository stays private. Broader deployment, licensing, pricing, and release timing remain undecided.

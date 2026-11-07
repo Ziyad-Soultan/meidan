@@ -1,0 +1,4 @@
+FROM elixir:1.19-slim@sha256:b0082436839969c6eac09ee99515980322d8ecadd302ff7b9fd6547aa24cddf9
+RUN apt-get update && apt-get install -y --no-install-recommends git build-essential ca-certificates inotify-tools && rm -rf /var/lib/apt/lists/*
+ENV ERL_FLAGS="+S 4:4"
+WORKDIR /app
