@@ -1,31 +1,27 @@
-# Meidan project demo
+# Demo walkthrough
 
-Select **Meidan · demo** in the project sidebar. Existing projects were preserved. The dataset is based on the real prototype and proposed next work, but task statuses, dates, and assignee labels are illustrative.
+## Shared vault checkpoint
 
-## Board and documents
+1. Open Vault below Projects, then select Meidan index. The same index is associated with both demo projects. Choose Meidan · vault demo in the project filter to hide unrelated verification pages.
+2. Open Skills and Agents. There are three shared procedures and two role profiles. Their references and revisions are canonical records, not separate client copies. The profiles do not run agents or grant permissions.
+3. Open the index's local map. Change Focus to inspect a page or project. Connections represent explicit references, not semantic similarity.
+4. Open Meidan · vault demo on the board. Its five illustrative tasks demonstrate stable directory owners, a separate executor, priority, project tags, checklist, links and comments. Open a card for task detail. These are examples, not release commitments.
+5. Inspect the checked shared-skill proposal in Reviews. It has the four mechanical checks and a Definition metadata check. It remains unapproved; publication is a separate owner action.
 
-There are 14 tasks: 5 to do, 2 in progress, 3 in review, and 4 done. Topics include the shipped review lifecycle/worktrees/release, people and task assignment, project-scoped tags, mentions, an agent connection, backup/restore, exports, and credential scope.
+The sample project and definitions can be added through the real owner HTTP API with `python bin/seed-vault-demo.py`. This optional developer client is not an application dependency. It reuses its existing records without overwriting edits, and records the real IDs under the configured scratch report path.
 
-Four documents describe the project brief, current/proposed task model, current/proposed agent interface, and a milestone planning exercise. The Done cards reflect first-slice capabilities; the other cards are example future work, not implementations or real assigned commitments.
+## Earlier project demo
 
-## Reviews to inspect
+Meidan · demo began with 14 tasks, four documents and three review scenarios: checked, unchecked and deliberately stale. Existing review/publication edits were preserved rather than reseeded. The shared index is now linked as a fifth document. Older specification pages describe the earlier slice; they were not silently rewritten to announce new capabilities.
 
-- **Task model:** current inputs and four passing server checks. Inspect the proposed fields, real assignees, project tags, and mentions. Approval remains a human action.
-- **Agent connection guide:** a draft with no checks yet. It separates working HTTP access from a proposed cross-client handoff.
-- **Milestone plan:** deliberately stale after the shared demo date changed. Board/calendar references use the new date; the draft retains its pinned original until explicitly refreshed.
-
-No proposal was approved or published by the seed. The connection named `Demo setup (not a provider run)` was used to attribute proposals, then revoked. Review notes are labelled as demo notes. No provider executed and no notifications were sent.
-
-## Current limitations
-
-Task owners are text labels. Real workspace members, typed assignees, project tags, task comments/mentions, custom columns, and priority controls are not implemented. The task-model proposal is there to discuss these decisions rather than pretend the controls already exist.
-
-`test/fixtures/meidan_demo.json` records the illustrative dataset, not credentials or live IDs. There is no general JSON importer yet; this instance was seeded through the owner-authorized HTTP interface.
-
-The read-only browser check is:
+`test/fixtures/meidan_demo.json` holds illustrative definitions, not credentials or live IDs. The read-only browser check verifies the current records and leaves their status, versions and approval state unchanged:
 
 ```sh
-uv run --with playwright==1.64.1 python test/browser/demo_workspace.py
+uv run --no-project --with playwright==1.64.1 python test/browser/demo_workspace.py
 ```
 
-It uses the private local environment file and does not add another project or alter the three review scenarios. Screenshots/report are saved under the configured scratch directory.
+## Verification artifacts
+
+The preview also has explicitly marked Review storyboard projects and Verification pages from real acceptance tests. They are not team projects or commitments. The tests do not erase existing records to produce a clean-looking screenshot.
+
+See [verification](verification.md) for the executed sequences and [Hermes setup](../clients/hermes/README.md) for the first client integration. No actual model/provider ran these demo tasks.

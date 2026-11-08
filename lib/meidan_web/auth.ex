@@ -34,6 +34,21 @@ defmodule MeidanWeb.Auth do
         })
         |> halt()
 
+      %{role: "reader"} = actor ->
+        if context_route?(conn) do
+          assign(conn, :actor, actor)
+        else
+          conn
+          |> put_status(403)
+          |> json(%{
+            error: %{
+              code: "forbidden",
+              message: "Context-only credentials can read published context only."
+            }
+          })
+          |> halt()
+        end
+
       actor ->
         assign(conn, :actor, actor)
     end
@@ -54,6 +69,23 @@ defmodule MeidanWeb.Auth do
       {:halt, Phoenix.LiveView.redirect(socket, to: "/login")}
     end
   end
+
+  defp context_route?(%{path_info: ["mcp" | _], method: method}),
+    do: method in ~w(GET HEAD POST DELETE)
+
+  defp context_route?(%{path_info: ["api", "context" | _], method: method}),
+    do: method in ~w(GET HEAD)
+
+  defp context_route?(%{path_info: ["api", "records", _id], method: method}),
+    do: method in ~w(GET HEAD)
+
+  defp context_route?(%{
+         path_info: ["api", "records", _id, "revisions", _version],
+         method: method
+       }),
+       do: method in ~w(GET HEAD)
+
+  defp context_route?(_), do: false
 
   defp allowed_origin?(conn) do
     case get_req_header(conn, "origin") do

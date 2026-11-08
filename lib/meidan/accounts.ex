@@ -9,6 +9,7 @@ defmodule Meidan.Accounts do
     @primary_key {:id, :binary_id, autogenerate: true}
     schema "credentials" do
       field :name, :string
+      field :access, :string, default: "propose"
       field :token_hash, :binary
       field :revoked_at, :utc_datetime_usec
       timestamps(type: :utc_datetime_usec)
@@ -30,26 +31,45 @@ defmodule Meidan.Accounts do
       owner()
     else
       case Repo.one(from c in Credential, where: c.token_hash == ^hash and is_nil(c.revoked_at)) do
-        nil -> nil
-        credential -> %{id: credential.id, name: credential.name, role: "agent"}
+        nil ->
+          nil
+
+        credential ->
+          %{
+            id: credential.id,
+            name: credential.name,
+            role: if(credential.access == "context", do: "reader", else: "agent")
+          }
       end
     end
   end
 
   def authenticate(_), do: nil
 
-  def create_token(name, actor) do
+  def create_token(name, actor, access \\ "propose") do
     with :ok <- owner_only(actor) do
-      if is_binary(name) and String.trim(name) != "" and String.length(name) <= 100 do
+      if access in ~w(propose context) and is_binary(name) and String.trim(name) != "" and
+           String.length(name) <= 100 do
         token = :crypto.strong_rand_bytes(32) |> Base.url_encode64(padding: false)
 
         result =
           Repo.transaction(fn ->
             credential =
-              Repo.insert!(%Credential{name: name, token_hash: :crypto.hash(:sha256, token)})
+              Repo.insert!(%Credential{
+                name: name,
+                access: access,
+                token_hash: :crypto.hash(:sha256, token)
+              })
 
             audit(credential, "credential.created")
-            %{id: credential.id, name: name, role: "agent", token: token}
+
+            %{
+              id: credential.id,
+              name: name,
+              role: if(access == "context", do: "reader", else: "agent"),
+              access: access,
+              token: token
+            }
           end)
 
         broadcast(result)
@@ -105,7 +125,8 @@ defmodule Meidan.Accounts do
     do: %{
       id: c.id,
       name: c.name,
-      role: "agent",
+      role: if(c.access == "context", do: "reader", else: "agent"),
+      access: c.access,
       inserted_at: c.inserted_at,
       revoked_at: c.revoked_at
     }
@@ -116,7 +137,11 @@ defmodule Meidan.Accounts do
         entity_id: c.id,
         kind: kind,
         actor: %{"id" => "owner", "name" => "You", "role" => "owner"},
-        details: %{"name" => c.name, "role" => "agent"}
+        details: %{
+          "name" => c.name,
+          "role" => if(c.access == "context", do: "reader", else: "agent"),
+          "access" => c.access
+        }
       })
 
   defp broadcast({:ok, _} = result) do

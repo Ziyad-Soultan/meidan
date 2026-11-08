@@ -1,6 +1,6 @@
 defmodule MeidanWeb.AgentController do
   use MeidanWeb, :controller
-  alias Meidan.{Workspace, Accounts}
+  alias Meidan.{Workspace, Accounts, AgentContext}
   alias Meidan.Workspace.Error
 
   action_fallback MeidanWeb.FallbackController
@@ -19,6 +19,10 @@ defmodule MeidanWeb.AgentController do
   end
 
   def state(conn, _), do: json(conn, Workspace.snapshot())
+
+  def record(%{assigns: %{actor: %{role: "reader"}}} = conn, params),
+    do: json(conn, AgentContext.call("record_read", params))
+
   def record(conn, %{"id" => id}), do: json(conn, Workspace.record!(id))
 
   def revision(conn, %{"id" => id, "version" => version}) do
@@ -102,7 +106,12 @@ defmodule MeidanWeb.AgentController do
   def tokens(conn, _), do: respond_list(conn, Accounts.list_tokens(conn.assigns.actor))
 
   def create_token(conn, p),
-    do: respond(conn, Accounts.create_token(p["name"], conn.assigns.actor), 201)
+    do:
+      respond(
+        conn,
+        Accounts.create_token(p["name"], conn.assigns.actor, Map.get(p, "access", "propose")),
+        201
+      )
 
   def revoke_token(conn, %{"id" => id}),
     do: respond(conn, Accounts.revoke_token(id, conn.assigns.actor))

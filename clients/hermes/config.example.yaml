@@ -1,0 +1,19 @@
+# Merge this settings example; do not replace an existing Hermes configuration.
+# Store MEIDAN_CONTEXT_TOKEN in this profile's private .env or secret source.
+mcp_servers:
+  meidan:
+    url: http://127.0.0.1:4140/mcp
+    headers:
+      Authorization: "Bearer ${MEIDAN_CONTEXT_TOKEN}"
+    connect_timeout: 15
+    timeout: 20
+    sampling:
+      enabled: false
+plugins:
+  enabled:
+    - meidan-context
+  entries:
+    meidan-context:
+      mcp_allowlist:
+        - meidan
+      # Optional: agent_profile_id: UUID copied from the shared Agents collection

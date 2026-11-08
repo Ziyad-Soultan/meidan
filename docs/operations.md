@@ -28,14 +28,16 @@ Database transactions do not make filesystem/Git writes atomic. A crash or faile
 
 Stop the application before taking a paired PostgreSQL dump and workspace-volume archive. Preserve the private environment separately; never put credentials or unencrypted workspace backups in Git or the Samba source checkout. Restore the workspace at the same container path because Git worktrees contain path relationships.
 
-Startup applies pending database migrations before serving requests. Take a backup before replacing the image. `stop` preserves volumes. Avoid `down --volumes`, `mix ecto.reset`, and manually removing volumes unless deletion is explicitly intended. A backup/restore drill and schema-upgrade rollback are not yet verified.
+Startup applies pending database migrations before serving requests. Take a backup and retain the running image before replacement. Use a private mode-0700 backup directory and mode-0600 dump/archive files. Check that `pg_restore --list` accepts the archive and record checksums. The vault checkpoint exercised paired backups and data-preserving replacement, not a full restore or schema rollback. `stop` preserves volumes. Avoid `down --volumes`, `mix ecto.reset` and manual volume removal unless deletion is explicitly intended.
 
 ## Trust boundaries
 
-- The browser owner can change shared records, approve, and publish. Agent tokens have workspace-wide read/propose access, with no project isolation.
+- The browser owner can change shared records, approve and publish. Propose credentials have workspace-wide read/propose access. Context-only credentials read canonical records and published context; drafts/activity and all writes are forbidden. Neither mode has per-project isolation.
+- Directory members are stable assignment/mention identities, not teammate logins. Agent profiles are reusable instructions, not authenticated connections or running processes.
+- MCP tools are read-only and use POST responses; GET server push is disabled. Revoke a connection to stop subsequent authenticated calls. Configure clients at a new session boundary so old prompts/tool schemas remain stable.
 - Owner sessions are stamped against the current installation secret. Rotating it invalidates new HTTP/session checks; restart the app and disconnect existing sessions during rotation.
 - Worktrees are organization and review mechanisms, not isolation against another process with filesystem access as the app user. No arbitrary agent or repository code is executed.
-- Imported document HTML is displayed as text. The basic preview is not a full Markdown engine. Private reasoning, arbitrary transcripts, and attachment/media ingestion are not included.
+- Markdown rendering uses a safe allowlist. Script/event handlers and unsafe link schemes are not executed; external images are placeholders rather than fetched media. It is not full Obsidian/CommonMark compatibility. Private reasoning, arbitrary transcripts and attachment/media ingestion are not included.
 - Self-hosting controls storage placement. A Claude/Codex/Copilot client may send retrieved context to its own provider. Fully local inference and network-egress policy are the operator's separate responsibility.
 
 ## Development and validation
@@ -51,7 +53,7 @@ uv run --with playwright==1.64.1 playwright install chromium
 ```
 
 ```sh
-MEIDAN_ENV_FILE="$HOME/.local/share/meidan/local.env" uv run --with playwright==1.64.1 python test/browser/storyboard.py
+env -u MEIDAN_OWNER_TOKEN MEIDAN_ENV_FILE="$HOME/.local/share/meidan/local.env" uv run --no-project --with playwright==1.64.1 python test/browser/storyboard.py
 ```
 
-The harness creates a uniquely named test project and a deterministic HTTP proposal client. It does not call an LLM or erase existing data. The test credential is revoked on successful completion. Screenshots/report go to `~/.hermes/cache/scratch/meidan-browser` by default; `MEIDAN_BROWSER_OUTPUT` overrides the directory. Set `MEIDAN_URL` to override the base address.
+The explicit environment file avoids accidentally using an exported development token against the packaged preview. The harness creates a uniquely named test project and a deterministic HTTP proposal client. It does not call an LLM or erase existing data. The test credential is revoked on successful completion. Screenshots/report go to `~/.hermes/cache/scratch/meidan-browser` by default; `MEIDAN_BROWSER_OUTPUT` overrides the directory. Set `MEIDAN_URL` to override the base address.

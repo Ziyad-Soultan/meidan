@@ -10,8 +10,11 @@ defmodule Meidan.Workspace do
 
   @field_names %{
     "project" => ~w(launch_date),
-    "task" => ~w(project_id status owner due_date acceptance),
-    "document" => ~w(project_id)
+    "task" =>
+      ~w(project_id status owner due_date acceptance owner_member_id executor_type executor_id priority tag_ids links checklist),
+    "document" => ~w(project_id project_ids collection aliases folder),
+    "member" => ~w(handle),
+    "tag" => ~w(project_id color)
   }
 
   def create_record(attrs, actor),
@@ -250,6 +253,23 @@ defmodule Meidan.Workspace do
          Jason.encode!(artifact["extra_files"])}
       ]
 
+      target = record!(draft.target_id)
+
+      results =
+        if Meidan.Vault.collection(target) in ~w(skills agents) do
+          {passed, output} =
+            try do
+              Meidan.RecordFields.validate!(%{target | body: draft.body})
+              {true, "Validated definition metadata and shared skill references."}
+            rescue
+              e in Error -> {false, e.message}
+            end
+
+          results ++ [{"Definition metadata", passed, output}]
+        else
+          results
+        end
+
       checks =
         Enum.map(results, fn {name, passed, output} ->
           %{
@@ -349,6 +369,21 @@ defmodule Meidan.Workspace do
         do: fail!(:invalid, "Comment must contain 1 to 5000 bytes of text.")
 
       event!(id, "draft.comment", actor, %{"text" => text})
+    end)
+  end
+
+  def task_comment(id, text, mention_ids, actor) do
+    transaction(fn ->
+      contributor!(actor)
+      task = record!(id)
+      unless task.kind == "task", do: fail!(:invalid, "Select a task.")
+
+      unless is_binary(text) and String.trim(text) != "" and byte_size(text) <= 5000,
+        do: fail!(:invalid, "Comment must contain 1 to 5000 bytes of text.")
+
+      Meidan.RecordFields.mentions!(mention_ids)
+
+      event!(id, "task.comment", actor, %{"text" => text, "mention_ids" => Enum.uniq(mention_ids)})
     end)
   end
 
@@ -486,7 +521,8 @@ defmodule Meidan.Workspace do
              do: fail!(:invalid, "Dates must use YYYY-MM-DD.")
     end
 
-    if record.kind != "project" do
+    if record.kind in ~w(task tag) or
+         (record.kind == "document" and record.fields["project_id"] != nil) do
       project = get_project!(record.fields["project_id"])
 
       unless project.kind == "project",
@@ -501,6 +537,8 @@ defmodule Meidan.Workspace do
       unless is_binary(value) and byte_size(value) <= 5000,
         do: fail!(:invalid, "Invalid task text.")
     end
+
+    Meidan.RecordFields.validate!(record)
   end
 
   defp get_project!(id) do
@@ -524,11 +562,26 @@ defmodule Meidan.Workspace do
     unless task.kind == "task" and target.kind == "document",
       do: fail!(:invalid, "Drafts need a task and a document.")
 
-    unless task.fields["project_id"] == target.fields["project_id"],
+    projects = Meidan.Vault.project_ids(target)
+
+    unless projects == [] or task.fields["project_id"] in projects,
       do: fail!(:invalid, "Task and document must belong to the same project.")
 
     project = record!(task.fields["project_id"])
-    %{task.id => record_snapshot(task), project.id => record_snapshot(project)}
+
+    linked =
+      (Meidan.Vault.reference_ids(task) ++ Meidan.Vault.reference_ids(target))
+      |> Enum.uniq()
+      |> Enum.reject(&(&1 in [task.id, project.id, target.id]))
+      |> Enum.map(fn id ->
+        case Ecto.UUID.cast(id) do
+          {:ok, _} -> Repo.get(Record, id)
+          _ -> nil
+        end
+      end)
+      |> Enum.reject(&is_nil/1)
+
+    [task, project | linked] |> Map.new(&{&1.id, record_snapshot(&1)})
   end
 
   defp mutable!(id, version) do

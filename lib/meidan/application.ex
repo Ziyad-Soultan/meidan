@@ -15,6 +15,8 @@ defmodule Meidan.Application do
       # Start a worker by calling: Meidan.Worker.start_link(arg)
       # {Meidan.Worker, arg},
       # Start to serve requests, typically the last entry
+      Hermes.Server.Registry,
+      {Meidan.MCPServer, transport: :streamable_http},
       MeidanWeb.Endpoint
     ]
 

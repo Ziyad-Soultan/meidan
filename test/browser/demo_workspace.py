@@ -32,11 +32,11 @@ with sync_playwright() as pw:
     state = response.json()
     project = next(r for r in state["records"] if r["kind"] == "project" and r["title"] == fixture["project"]["title"])
     tasks = [r for r in state["records"] if r["kind"] == "task" and r["fields"].get("project_id") == project["id"]]
-    docs = [r for r in state["records"] if r["kind"] == "document" and r["fields"].get("project_id") == project["id"]]
+    docs = [r for r in state["records"] if r["kind"] == "document" and project["id"] in [r["fields"].get("project_id"), *r["fields"].get("project_ids", [])]]
     documents = {r["title"]: r for r in docs}
     draft_by_document = {d["target_id"]: d for d in state["drafts"] if d["task_id"] in {t["id"] for t in tasks}}
     assert len(tasks) == len(fixture["tasks"])
-    assert len(docs) == len(fixture["documents"])
+    assert set(fixture["documents"]) <= set(documents)
     statuses = Counter(t["fields"]["status"] for t in tasks)
     browser = pw.chromium.launch()
     context = browser.new_context(viewport={"width": 1600, "height": 1100})
@@ -61,15 +61,24 @@ with sync_playwright() as pw:
     page.locator("#nav-documents").click()
     expect(page.locator(".page-heading h1")).to_have_text("Documents")
     expect(page.locator(".document-list > button")).to_have_count(len(docs))
+    page.locator("#document-" + documents[next(iter(fixture["documents"]))]["id"]).click()
     expect(page.locator("#published-document")).to_contain_text("Demo workspace")
     page.locator("#document-" + documents["Task model"]["id"]).click()
-    expect(page.locator("#published-document")).to_contain_text("Current limits")
+    headings = [line.lstrip("#").strip() for line in documents["Task model"]["body"].splitlines() if line.startswith(("# ", "## ", "### "))]
+    for heading in headings[:3]:
+        expect(page.locator("#published-document").get_by_role("heading", name=heading, exact=True)).to_be_visible()
     page.locator("#nav-reviews").click()
     expect(page.locator(".page-heading h1")).to_have_text("Reviews")
     checked = draft_by_document[documents["Task model"]["id"]]
     page.locator("#draft-" + checked["id"]).click()
     expect(page.locator("#evidence .check-pass")).to_have_count(4)
-    expect(page.locator("#approve-button")).to_be_enabled()
+    if checked["status"] == "published":
+        expect(page.locator("#approve-button")).to_be_disabled()
+        assert documents["Task model"]["version"] >= checked["published_version"]
+        revision = owner.get(f"/api/records/{checked['target_id']}/revisions/{checked['published_version']}")
+        assert revision.status == 200 and revision.json()["body"] == checked["body"]
+    else:
+        expect(page.locator("#approve-button")).to_be_enabled()
     expect(page.locator("#publish-button")).to_be_disabled()
     expect(page.locator("#trace-list")).to_contain_text("Demo review note")
     capture(page, "review.png")
@@ -99,8 +108,8 @@ with sync_playwright() as pw:
     for draft in [checked, stale, unchecked]:
         response = owner.get("/api/drafts/" + draft["id"])
         assert response.status == 200
-        assert response.json()["draft"]["status"] == "draft"
-        assert response.json()["draft"]["approval"] is None
+        current = response.json()["draft"]
+        assert (current["status"], current["version"], current["approval"]) == (draft["status"], draft["version"], draft["approval"])
     report = {"status": "passed", "project_id": project["id"], "project": project["title"], "tasks": len(tasks),
               "documents": len(docs), "drafts": len(draft_by_document), "statuses": dict(statuses),
               "browser_errors": errors, "third_party_requests": foreign_requests,

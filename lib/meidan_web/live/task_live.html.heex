@@ -1,0 +1,273 @@
+<div class="workspace-shell" id="task-workspace">
+  <.sidebar projects={@projects} selected_project={@project.id} area="task" dirty={@dirty} />
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <.link navigate={"/?project_id=#{@project.id}"}>{@project.title}</.link><span>/</span>
+        Task
+      </div><span class="owner-avatar" title="Workspace owner">Y</span>
+    </header>
+    <.notices flash={@flash} />
+    <div class="workspace-content task-content">
+      <section class="page-heading">
+        <h1>{@task.title}</h1><.link
+          class="text-link"
+          navigate={"/?project_id=#{@project.id}"}
+          data-confirm={if @dirty, do: "Discard unsaved changes?"}
+        >← Board</.link>
+      </section>
+      <div :if={@incoming} id="task-incoming" class="review-warning">
+        <strong>Task revision {@incoming} is newer.</strong><p>
+          Your unsaved changes are retained. Reload before saving.
+        </p><button
+          class="button secondary small-button"
+          phx-click="reload"
+          data-confirm="Discard your unsaved task changes?"
+        >Reload task</button>
+      </div>
+      <div class="task-detail-grid">
+        <div class="task-main">
+          <section class="panel task-editor">
+            <form id="task-detail-form" phx-change="change" phx-submit="save">
+              <label for="task-title">Title</label><input
+                id="task-title"
+                name="task[title]"
+                value={@values["title"]}
+                maxlength="200"
+                required
+              />
+              <div class="form-columns">
+                <label>Status<select name="task[status]"><option
+                  :for={
+                    {value, label} <- [
+                      {"open", "To do"},
+                      {"in_progress", "In progress"},
+                      {"review", "In review"},
+                      {"done", "Done"}
+                    ]
+                  }
+                  value={value}
+                  selected={@values["status"] == value}
+                >
+                  {label}
+                </option></select></label><label>Priority<select name="task[priority]"><option
+                  :for={value <- ~w(low normal high urgent)}
+                  value={value}
+                  selected={@values["priority"] == value}
+                >
+                  {String.capitalize(value)}
+                </option></select></label>
+              </div>
+              <div class="form-columns">
+                <label>Accountable owner<select name="task[owner_member_id]"><option value="">
+                  Unassigned
+                </option><option
+                  :if={@task.fields["owner"] not in [nil, ""]}
+                  value="legacy"
+                  selected={@values["owner_member_id"] == "legacy"}
+                >
+                  {@task.fields["owner"]} (legacy label)
+                </option><option
+                  :for={member <- @members}
+                  value={member.id}
+                  selected={@values["owner_member_id"] == member.id}
+                >
+                  {member.title} (@{member.fields["handle"]})
+                </option></select></label><label>Executor<select name="task[executor]"><option value="">
+                  Unassigned
+                </option><option
+                  :for={member <- @members}
+                  value={"member:#{member.id}"}
+                  selected={@values["executor"] == "member:#{member.id}"}
+                >
+                  {member.title}
+                </option><option
+                  :for={credential <- @credentials}
+                  value={"agent:#{credential.id}"}
+                  selected={@values["executor"] == "agent:#{credential.id}"}
+                >
+                  Agent: {credential.name}
+                </option></select></label>
+              </div>
+              <div class="form-columns">
+                <label>Due date<input
+                  type="date"
+                  name="task[due_date]"
+                  value={@values["due_date"]}
+                /></label><div class="field-note">
+                  <span class="small muted">When empty, uses the project date.</span><strong>{@project.fields[
+                    "launch_date"
+                  ] || "No project date"}</strong>
+                </div>
+              </div>
+              <fieldset class="task-tag-picker">
+                <legend>Project tags</legend><input type="hidden" name="task[tag_ids][]" value="" /><label
+                  :for={tag <- @tags}
+                  class="tag-choice"
+                ><input
+                  type="checkbox"
+                  name="task[tag_ids][]"
+                  value={tag.id}
+                  checked={tag.id in (@values["tag_ids"] || [])}
+                /><span
+                  class="tag-chip"
+                  style={"--tag-color: #{tag.fields["color"] || "#dce9de"}"}
+                >{tag.title}</span></label><span :if={@tags == []} class="small muted">No project tags</span>
+              </fieldset>
+              <label for="task-description">Description</label><textarea
+                id="task-description"
+                name="task[body]"
+                rows="7"
+                phx-debounce="150"
+              >{@values["body"]}</textarea>
+              <label for="task-acceptance">Acceptance criteria</label><textarea
+                id="task-acceptance"
+                name="task[acceptance]"
+                rows="4"
+                phx-debounce="150"
+              >{@values["acceptance"]}</textarea>
+              <footer class="task-save">
+                <span class="small muted">r{@base_version}{if @dirty, do: " · unsaved changes"}</span><button
+                  id="save-task"
+                  class="button primary"
+                >Save task</button>
+              </footer>
+            </form>
+          </section>
+          <section class="panel task-section">
+            <h2>Checklist</h2><div :for={item <- @values["checklist"]} class="checklist-row">
+              <button
+                class={["check-toggle", item["done"] && "checked"]}
+                phx-click="toggle_check"
+                phx-value-id={item["id"]}
+                aria-label={"Toggle #{item["text"]}"}
+              >{if item["done"], do: "✓", else: "○"}</button><span class={
+                if item["done"], do: "completed"
+              }>{item["text"]}</span><button
+                class="icon-button"
+                phx-click="remove_check"
+                phx-value-id={item["id"]}
+                aria-label="Remove checklist item"
+              >×</button>
+            </div><form id="task-checklist-form" phx-submit="add_check" class="inline-add">
+              <input name="check[text]" placeholder="Checklist item" required maxlength="1000" /><button class="button secondary small-button">Add</button>
+            </form><p class="small muted pending-note">
+              Checklist and link changes are saved with Save task.
+            </p>
+          </section>
+          <section id="task-links" class="panel task-section">
+            <h2>Links</h2><div :for={link <- @values["links"]} class="task-link-row">
+              <a
+                href={link_href(link, @records)}
+                target={if link["url"], do: "_blank"}
+                rel={if link["url"], do: "noopener noreferrer"}
+              >{link_label(link, @records)} <span>↗</span></a><button
+                class="icon-button"
+                phx-click="remove_link"
+                phx-value-id={link["id"]}
+                aria-label="Remove link"
+              >×</button>
+            </div><p :if={@values["links"] == []} class="small muted">No links</p><form
+              id="task-link-form"
+              phx-change="link_change"
+              phx-submit="add_link"
+              class="link-add-form"
+            >
+              <label>Label<input
+                name="link[label]"
+                value={@link_values["label"]}
+                placeholder="Optional"
+                maxlength="300"
+              /></label><label>Vault page<select name="link[target_id]"><option value="">
+                Choose a page
+              </option><option
+                :for={page <- @pages}
+                value={page.id}
+                selected={@link_values["target_id"] == page.id}
+              >
+                {page.title}
+              </option></select></label><label>Or external URL<input
+                name="link[url]"
+                value={@link_values["url"]}
+                type="url"
+                placeholder="https://…"
+                maxlength="4096"
+              /></label><button class="button secondary small-button">Add link</button>
+            </form>
+          </section>
+          <section class="panel task-section">
+            <h2>Comments</h2><article :for={event <- @events} class="task-comment">
+              <header>
+                <strong>{event.actor["name"]}</strong><time>{Calendar.strftime(
+                  event.inserted_at,
+                  "%b %d · %H:%M UTC"
+                )}</time>
+              </header><p>{event.details["text"]}</p><span
+                :for={id <- event.details["mention_ids"] || []}
+                class="mention-chip"
+                data-member-id={id}
+              ><% member = linked_record(@members, id) %>@{if member,
+                do: member.fields["handle"],
+                else: id}</span>
+            </article><form id="task-comment-form" phx-submit="comment">
+              <label for="task-comment">Comment</label><textarea
+                id="task-comment"
+                name="note[text]"
+                rows="3"
+                required
+                maxlength="5000"
+              /><label for="task-mentions">Mention members</label><select
+                id="task-mentions"
+                name="note[mention_ids][]"
+                multiple
+              ><option :for={member <- @members} value={member.id}>
+                @{member.fields["handle"]}
+              </option></select><button class="button secondary small-button">Add comment</button>
+            </form>
+          </section>
+        </div>
+        <aside class="task-related">
+          <section class="panel task-section">
+            <h2>Project tags</h2><div class="tag-directory">
+              <span
+                :for={tag <- @tags}
+                class="tag-chip"
+                style={"--tag-color: #{tag.fields["color"] || "#dce9de"}"}
+              >{tag.title}</span>
+            </div><form id="new-tag-form" phx-submit="new_tag">
+              <label>New tag<input name="tag[title]" required maxlength="200" /></label><label>Color<input
+                name="tag[color]"
+                type="color"
+                value="#dce9de"
+              /></label><button class="button secondary small-button">Create tag</button>
+            </form>
+          </section>
+          <section class="panel task-section">
+            <h2>Proposals</h2><.link
+              :for={draft <- @proposals}
+              navigate={"/?project_id=#{@project.id}&view=reviews&draft_id=#{draft.id}"}
+              class="proposal-reference"
+              data-confirm={if @dirty, do: "Discard unsaved changes?"}
+            ><strong>{draft.title}</strong><span class={"status-pill #{draft.status}"}>{draft.status}</span></.link><p
+              :if={@proposals == []}
+              class="small muted"
+            >
+              No proposals
+            </p>
+          </section>
+          <section class="panel task-section">
+            <h2>References</h2><.link
+              class="text-link"
+              navigate={"/vault/map?focus=#{@task.id}"}
+              data-confirm={if @dirty, do: "Discard unsaved changes?"}
+            >Open local map ↗</.link><.link
+              class="text-link"
+              navigate="/vault?collection=members"
+              data-confirm={if @dirty, do: "Discard unsaved changes?"}
+            >Manage members ↗</.link><p class="small muted mono task-full-id">{@task.id}</p>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>

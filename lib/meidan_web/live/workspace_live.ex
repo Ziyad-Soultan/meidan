@@ -1,9 +1,10 @@
 defmodule MeidanWeb.WorkspaceLive do
   use MeidanWeb, :live_view
   alias Meidan.{Workspace, Accounts}
+  import MeidanWeb.WorkspaceComponents
 
   @impl true
-  def mount(_, _, socket) do
+  def mount(params, _, socket) do
     if connected?(socket) do
       Phoenix.PubSub.subscribe(Meidan.PubSub, "workspace")
       Process.send_after(self(), :poll_artifact, 2000)
@@ -12,9 +13,13 @@ defmodule MeidanWeb.WorkspaceLive do
     socket =
       assign(socket,
         page_title: "Workspace",
-        tab: "board",
+        tab:
+          if(params["view"] in ~w(board calendar documents reviews activity),
+            do: params["view"],
+            else: "board"
+          ),
         diff_mode: "split",
-        selected_project: nil,
+        selected_project: params["project_id"],
         selected_document: nil,
         selected_draft: nil,
         review: nil,
@@ -34,7 +39,20 @@ defmodule MeidanWeb.WorkspaceLive do
         comment_text: ""
       )
 
-    {:ok, sync(socket)}
+    socket = sync(socket)
+    socket = if params["draft_id"], do: load_review(socket, params["draft_id"]), else: socket
+    socket = if params["new"] == "project", do: assign(socket, modal: "project"), else: socket
+
+    socket =
+      if params["connect"] == "1",
+        do:
+          assign(socket,
+            modal: "credentials",
+            credentials: Accounts.list_tokens(socket.assigns.actor)
+          ),
+        else: socket
+
+    {:ok, socket}
   end
 
   @impl true
@@ -292,8 +310,8 @@ defmodule MeidanWeb.WorkspaceLive do
          credentials: Accounts.list_tokens(socket.assigns.actor)
        )}
 
-  def handle_event("create_token", %{"credential" => %{"name" => name}}, socket) do
-    case Accounts.create_token(name, socket.assigns.actor) do
+  def handle_event("create_token", %{"credential" => %{"name" => name} = params}, socket) do
+    case Accounts.create_token(name, socket.assigns.actor, Map.get(params, "access", "propose")) do
       {:ok, token} ->
         {:noreply,
          assign(socket, new_token: token, credentials: Accounts.list_tokens(socket.assigns.actor))}
@@ -329,7 +347,7 @@ defmodule MeidanWeb.WorkspaceLive do
     documents =
       Enum.filter(
         state.records,
-        &(&1.kind == "document" and &1.fields["project_id"] == project_id)
+        &(&1.kind == "document" and project_id in Meidan.Vault.project_ids(&1))
       )
 
     document =
@@ -489,27 +507,18 @@ defmodule MeidanWeb.WorkspaceLive do
   attr :body, :string, required: true
 
   defp preview(assigns) do
-    assigns = assign(assigns, :blocks, String.split(assigns.body, "\n\n", trim: true))
-
     ~H"""
-    <article class="markdown-preview">
-      <%= for block <- @blocks do %>
-        <%= cond do %>
-          <% String.starts_with?(block, "# ") -> %>
-            <h1>{String.trim_leading(block, "# ")}</h1>
-          <% String.starts_with?(block, "## ") -> %>
-            <h2>{String.trim_leading(block, "## ")}</h2>
-          <% String.starts_with?(block, "- ") -> %>
-            <ul>
-              <li :for={line <- String.split(block, "\n")}>{String.trim_leading(line, "- ")}</li>
-            </ul>
-          <% String.starts_with?(block, "```") -> %>
-            <pre>{String.trim(block, "`")}</pre>
-          <% true -> %>
-            <p>{block}</p>
-        <% end %>
-      <% end %>
-    </article>
+    <article class="markdown-preview">{Meidan.Vault.render(@body)}</article>
     """
   end
+
+  defp task_owner(task, records) do
+    case Enum.find(records, &(&1.id == task.fields["owner_member_id"])) do
+      nil -> if task.fields["owner"] in [nil, ""], do: "Unassigned", else: task.fields["owner"]
+      member -> member.title
+    end
+  end
+
+  defp task_tags(task, records),
+    do: Enum.filter(records, &(&1.id in (task.fields["tag_ids"] || [])))
 end

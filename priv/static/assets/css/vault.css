@@ -1,0 +1,120 @@
+/* Shared vault and task details. All assets remain local. */
+.sidebar { overflow-y: auto; scrollbar-width: thin; }
+.sidebar-bottom { padding-top: 24px; }
+.sidebar .nav-link { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 7px; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.sidebar .nav-link:hover { background: #e9eae2; }
+.sidebar .nav-link.active { background: var(--soft); color: var(--green); font-weight: 600; }
+.vault-nav { margin-bottom: 12px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.vault-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+.vault-list { overflow: hidden; position: sticky; top: 90px; }
+.vault-list form { display: grid; gap: 9px; padding: 16px; border-bottom: 1px solid var(--line); }
+.vault-list-heading { padding: 12px 17px 6px; color: var(--muted); font-size: 11px; }
+.vault-row { display: flex; gap: 10px; align-items: center; padding: 13px 16px; border-left: 3px solid transparent; }
+.vault-row:hover { background: #f6f7f2; }
+.vault-row.selected { background: #edf2e8; border-left-color: var(--green); }
+.vault-row div { min-width: 0; overflow-wrap: anywhere; }
+.vault-row strong { display: block; font-size: 13px; font-weight: 550; }
+.vault-row small { display: block; color: var(--muted); margin-top: 3px; font-size: 11px; }
+.page-glyph { color: #789078; font-size: 20px; }
+.vault-list-empty { padding: 12px 18px; }
+.vault-reader { padding: 30px; overflow-wrap: anywhere; }
+.vault-reader-header { display: flex; align-items: start; justify-content: space-between; gap: 15px; padding-bottom: 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.vault-reader-header h2 { font-size: 26px; margin-bottom: 6px; }
+.vault-reader .markdown-preview { padding: 26px 0; }
+.vault-empty { min-height: 370px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; }
+.vault-empty h2 { font-weight: 450; color: var(--muted); }
+.vault-empty .page-glyph { font-size: 34px; opacity: .6; }
+.vault-content input:not([type=checkbox]), .vault-content select, .vault-content textarea, .task-content input:not([type=checkbox]):not([type=color]), .task-content select, .task-content textarea { width: 100%; border: 1px solid #dce1d6; background: #fff; border-radius: 6px; color: var(--ink); padding: 9px 11px; min-width: 0; }
+.vault-content label, .task-content label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 7px; }
+.vault-content label input, .task-content label input, .vault-content label select, .task-content label select { margin-top: 6px; }
+.vault-content textarea, .task-content textarea { resize: vertical; line-height: 1.65; margin-bottom: 17px; }
+.vault-editor > input, .vault-editor > textarea, .task-editor form > input { margin-bottom: 17px; }
+.vault-editor textarea { font-family: var(--mono); font-size: 13px; min-height: 330px; }
+.form-columns { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-bottom: 15px; }
+.project-links, .task-tag-picker { border: 0; margin: 4px 0 18px; padding: 0; }
+.project-links legend, .task-tag-picker legend { font-size: 12px; margin-bottom: 10px; font-weight: 500; }
+.project-links label, .task-tag-picker label { display: inline-flex; gap: 7px; align-items: center; margin-right: 12px; }
+.project-links input, .task-tag-picker input { margin: 0; accent-color: var(--green); }
+.vault-editor footer, .task-save { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+.vault-editor footer > div { display: flex; gap: 9px; }
+.link-reference-help { margin-top: 10px; font-size: 12px; }
+.link-reference-help summary { cursor: pointer; color: var(--green); }
+.reference-option { display: grid; gap: 4px; margin: 12px 0; }
+.reference-option code { font-size: 11px; overflow-wrap: anywhere; background: #f5f6f1; padding: 6px; border-radius: 4px; }
+.page-reference { padding-top: 20px; border-top: 1px solid var(--line); }
+.page-reference input { font-family: var(--mono); font-size: 11px; background: #f8f9f5 !important; }
+.vault-relations { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 26px; margin-top: 4px; }
+.vault-relations h3 { font-size: 12px; }
+.reference-row { padding: 6px 0; font-size: 12px; }
+.reference-row a { color: var(--green); }
+.reference-row span:last-child { color: var(--muted); }
+.broken-link { color: #99613d; overflow-wrap: anywhere; }
+.vault-reader-footer { margin-top: 25px; display: flex; justify-content: space-between; gap: 15px; border-top: 1px solid var(--line); padding-top: 20px; font-size: 12px; }
+.revision-link { display: block; margin-top: 8px; color: var(--green); }
+.directory-panel { max-width: 1000px; }
+.member-form { padding: 22px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 18px; align-items: end; }
+.directory-list { display: grid; gap: 10px; margin-top: 24px; }
+.directory-row { display: flex; align-items: center; gap: 15px; padding: 18px 22px; }
+.directory-row > div { flex: 1; min-width: 0; }
+.directory-row small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.directory-row .mono { display: block; font-size: 10px; margin-top: 4px; }
+.compact-form { margin-bottom: 20px; padding: 20px; display: grid; gap: 10px; }
+.map-panel { padding: 26px; }
+.map-frame { width: 100%; overflow: hidden; }
+.map-frame svg { width: 100%; max-height: 650px; display: block; }
+.map-edge { stroke: #d2dacc; stroke-width: 1.5; }
+.map-node circle { fill: #91ad8a; stroke: #fff; stroke-width: 4px; transition: r .15s; }
+.map-node.project circle { fill: #426a51; }
+.map-node.task circle { fill: #c2b28f; }
+.map-node text { fill: #475044; font: 13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+.map-node:hover circle { r: 17; }
+.map-connections { border-top: 1px solid var(--line); padding-top: 16px; }
+.map-connection { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 12px; padding: 8px 0; font-size: 12px; overflow-wrap: anywhere; }
+.map-connection span { color: var(--muted); }
+.map-connection a { color: var(--green); }
+.task-detail-grid { display: grid; grid-template-columns: minmax(0,1fr) 280px; gap: 24px; align-items: start; }
+.task-main { display: grid; gap: 20px; min-width: 0; }
+.task-editor, .task-section { padding: 25px; }
+.task-section h2 { font-size: 17px; margin-bottom: 20px; }
+.task-related { min-width: 0; display: grid; gap: 20px; }
+.task-related .task-section { padding: 22px; }
+.task-related form { margin-top: 18px; }
+.task-related form button { margin-top: 10px; }
+.field-note { display: flex; justify-content: center; flex-direction: column; gap: 5px; padding-top: 16px; font-size: 12px; }
+.tag-chip { display: inline-block; background: var(--tag-color,#dce9de); color: #3a533d; padding: 3px 8px; border-radius: 5px; font-size: 10px; font-weight: 500; }
+.tag-choice { margin-bottom: 7px !important; }
+.tag-directory, .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.card-tags:not(:empty) { margin: 0 0 14px; }
+.priority-chip { padding: 3px 7px; border-radius: 4px; font-size: 10px; background: #f0e8d9; color: #876839; }
+.task-card { position: relative; }
+.card-open-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.task-card footer { position: relative; z-index: 2; }
+.task-link-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf0e7; }
+.task-link-row a { color: var(--green); font-size: 13px; overflow-wrap: anywhere; }
+.link-add-form { display: grid; gap: 9px; padding-top: 20px; }
+.link-add-form button { justify-self: start; }
+.inline-add { display: flex; gap: 10px; margin-top: 15px; }
+.inline-add input { flex: 1; }
+.checklist-row { display: flex; align-items: center; gap: 11px; padding: 8px 0; }
+.checklist-row > span { flex: 1; overflow-wrap: anywhere; font-size: 13px; }
+.check-toggle { font-size: 20px; color: #8b9684; }
+.check-toggle.checked { color: var(--green); }
+.completed { text-decoration: line-through; color: var(--muted); }
+.pending-note { margin: 15px 0 0; }
+.task-comment { border-bottom: 1px solid var(--line); padding: 0 0 18px; margin-bottom: 20px; }
+.task-comment header { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; }
+.task-comment time { font-size: 10px; color: var(--muted); }
+.task-comment p { font-size: 13px; white-space: pre-wrap; margin: 11px 0 0; overflow-wrap: anywhere; }
+.mention-chip { display: inline-block; background: var(--soft); color: var(--green); border-radius: 4px; padding: 2px 6px; font-size: 11px; margin-top: 8px; }
+#task-comment-form button { margin-top: 15px; }
+#task-mentions { min-height: 65px; }
+.task-full-id { font-size: 10px; overflow-wrap: anywhere; margin: 16px 0 0; }
+.task-related .text-link { display: block; margin-bottom: 10px; }
+.proposal-reference { display: grid; gap: 7px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.proposal-reference .status-pill { justify-self: start; }
+.image-placeholder { color: var(--muted); font-size: 12px; }
+.markdown-preview pre { max-width: 100%; overflow-x: auto; }
+@media (max-width: 1150px) { .task-detail-grid { grid-template-columns: minmax(0,1fr); } .task-related { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1000px) { .vault-grid { grid-template-columns: minmax(0,1fr); } .vault-list { position: static; max-height: 280px; overflow-y: auto; } }
+@media (max-width: 650px) { .sidebar .nav-link { font-size: 0; justify-content: center; padding: 11px; } .vault-reader, .task-editor, .task-section, .map-panel { padding: 19px; } .form-columns, .member-form, .vault-relations, .task-related { grid-template-columns: minmax(0,1fr); } .vault-content .page-heading, .task-content .page-heading { flex-wrap: wrap; gap: 12px; } .vault-content .heading-actions { flex-wrap: wrap; gap: 8px; } .vault-reader-footer { flex-wrap: wrap; } .directory-row { padding: 16px; } .map-connection { grid-template-columns: minmax(0,1fr); gap: 3px; } .map-node text { font-size: 18px; } }

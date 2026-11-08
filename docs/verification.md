@@ -1,53 +1,52 @@
-# Verification of the first review slice
+# Verification
 
-Executed against the local application on 2026-11-07. The repository remains private. These checks establish a local prototype, not enterprise readiness.
+Executed against the packaged local preview on 2026-11-08. This is a single-owner prototype. No hosted CI workflow or enterprise-readiness claim is included.
 
-## Automated Elixir checks
+## Automated checks
 
-The container-local Elixir toolchain and a real PostgreSQL test database returned:
+- `mix format --check-formatted`
+- `MIX_ENV=test mix compile --warnings-as-errors`
+- `mix test`: 110 tests, 0 failures
+- Pure Hermes adapter boundary tests: 7 tests, 0 failures
 
-```text
-63 tests, 0 failures
-```
+The Elixir tests use a separate real PostgreSQL test database. Coverage includes immutable revisions, optimistic conflicts, canonical references, tag/member identity, metadata validation, context-only access, published revision reads, pagination, safe rendering, stale input/target protection, managed Git worktrees, review/publication and LiveView editing. Regression cases cover resolved/missing links and pending task-link input during unrelated workspace updates.
 
-`mix format --check-formatted` and `mix compile --warnings-as-errors` passed. Prettier checks passed for the application CSS, browser JavaScript, and Compose configuration. No hosted CI workflow has been configured.
+## Actual Hermes startup
 
-Coverage includes immutable record revisions, optimistic conflicts, linked dates, agent/owner permissions, pinned inputs, digest-bound checks/approval, invalidation after edits, stale targets, competing proposals, explicit worktree import, closed drafts, idempotent publication, authenticated comments, full per-draft history beyond 200 events, and live-update/editor protection. Real Git worktrees, path/symlink checks, whitespace failures, unexpected files, and empty-document proposals are exercised rather than mocked.
+`test/clients/live_context.py` used the installed Hermes runtime, its native MCP discovery, the real plugin API and real `AIAgent` startup in an isolated context-local home. It discovered the five Meidan tools and loaded three shared Skills and two Agent profiles.
 
-## Real Chromium storyboard
+After an owner-authorized revision of the marked demo builder profile, the existing agent's system prompt stayed byte-identical. A new agent received the published update, and the old exact revision remained readable. No model was called. The user's live profile was not reconfigured. Test credentials were revoked and subsequent reads returned 401.
 
-`test/browser/storyboard.py` passed against both the development server and the packaged production-mode Elixir release. It creates its own non-sensitive project through the actual UI and proposes a document change through the authenticated HTTP interface.
+The adapter respects the runtime's 4,000-character section limit. It rejects failed, malformed, truncated or oversized startup context rather than silently loading part of a definition.
 
-Verified sequence:
+## MCP transport
 
-1. Create a project, task, and document; submit a proposal using a separate agent credential. Agent approval/publication requests return 403.
-2. Change the launch date in another browser session. The board and calendar update; the review shows stale inputs and preserves unsaved human edits.
-3. Inspect the original pinned revision, save the human edit, explicitly refresh inputs, and confirm refresh did not rewrite the proposal. Revise the wording and inspect split/unified/rendered outcomes.
-4. Run four server checks, add a review note, approve, and publish. Approval and publication are separate UI actions.
-5. Read back the exact published document, original project revision, pinned inputs, and eight-event draft trace through HTTP. Download the Markdown export and verify credential revocation.
+A real Python MCP SDK 2.3.0 client negotiated protocol `2025-03-26`, discovered five read-only tools, completed 12 sequential bootstrap calls and eight concurrent canonical reads. The test credential was revoked and read back as revoked.
 
-The resulting document is revision 2, with one publication event. Publication records `git_merged: false` and `deployed: false`. The client is a deterministic HTTP test client, **not an LLM**. This test does not establish a working Codex/Claude/Copilot integration or semantic correctness of arbitrary writing.
+The server uses POST request/response and session DELETE. GET push streaming returns 405. This deliberately avoids the observed SDK race that routed a request's response onto a GET stream while returning 202 to its POST. No server-push capability is claimed.
 
-No JavaScript page errors or third-party requests were observed in the instrumented primary browser context. Desktop, 900px, and 390px layouts were checked for page-level horizontal overflow. Screenshots were visually inspected. This is not a complete accessibility audit.
+## Real Chromium
 
-![Reviewed proposal](assets/review.png)
+Three scripts exercise the packaged release:
 
-![Stale input warning](assets/stale-inputs.png)
+1. `test/browser/storyboard.py` creates its own project and performs the date-change, stale-input, preserved-human-edit, diff, checks, approval and separate publication sequence. HTTP readback verified published revision 2, an eight-event trace, credential revocation, and `git_merged: false`, `deployed: false`. This is a deterministic HTTP proposal client, not an LLM.
+2. `test/browser/demo_workspace.py` inspects the existing 14-task project without modifying it. It respects current draft/publication state instead of assuming the original seed is unchanged. The original four documents remain; the shared index appears as a fifth linked document.
+3. `test/browser/vault_workspace.py` verifies the Skills/Agents collections, index, local map focus, actual editor publication, stable-ID rename, aliases, backlinks, conflict preservation, task fields/links/checklist/mentions, and ZIP export. Its skill proposal remains unapproved. It writes only marked verification pages and the separate vault-demo task.
 
-## Packaged runtime
+No page errors or third-party browser requests were observed in these instrumented contexts. The vault/task/map checks cover 1600px, 900px and 390px widths. A computed-style regression prevents narrow sidebar labels from stacking into single letters. Screenshots were visually inspected; this is not a complete accessibility audit.
 
-The multi-stage Docker build created an Elixir release and fingerprinted browser assets. Compose startup applied migrations to fresh named volumes; both app and PostgreSQL became healthy. `GET /health` returned HTTP 200 with `{"status":"ok"}`. The same browser storyboard passed against that packaged release.
+![Vault index](assets/vault.png)
 
-Readback of the running container confirmed UID/GID 1000, a read-only root filesystem, a writable state volume, dropped capabilities, no-new-privileges, and a host binding of **127.0.0.1:4140 only**. PostgreSQL has no published host port. The local runtime environment file is mode 0600.
+![Local connections](assets/vault-map.png)
 
-## Plain copy and project demo
+![Shared skill review](assets/skill-review.png)
 
-After the UI copy cleanup, 63 ExUnit tests pass. Page headings are Board, Calendar, Documents, Reviews, and Activity; promotional subtitles and empty-state slogans are removed. Useful revision, identity, permission, and stale-input information remains.
+## Persistence and runtime
 
-The live `Meidan · demo` project contains 14 tasks (5 to do, 2 in progress, 3 in review, 4 done), four documents, and three unapproved proposals. It is explicitly illustrative: dates are not release promises, assignee labels are not user accounts, and proposed tags/mentions are not implemented features. The setup credential was revoked after seeding.
+The packaged build compiled the release and fingerprinted assets. `/health` returned HTTP 200 with `{"status":"ok"}`. The app is unprivileged, has a read-only root filesystem, and retains a writable state volume. The host binding remains `127.0.0.1:4140`; PostgreSQL has no published host port.
 
-`test/browser/demo_workspace.py` passed against the packaged app without editing the data, running checks, approving, or publishing. It verified populated columns, document content, a checked proposal, an unchecked proposal, a deliberately stale proposal, and desktop/narrow layouts. No page errors or third-party requests were observed in that browser context. The screenshots now show this seeded project; the earlier publication workflow above used its own test project.
+A pre-upgrade backup and a fresh paired PostgreSQL/runtime backup were taken outside source in private directories. Dump/archive modes are 0600 and directory mode is 0700. `pg_restore --list` accepted the dump. The final preview replacement preserved all 63 records and eight review drafts present at that checkpoint byte-for-byte in authenticated state readback. Later verification added explicitly marked test data and demo revisions. A rollback image was retained.
 
-## Not verified or implemented
+## Limits of this evidence
 
-Backup/restore and upgrade rollback have not been drilled. There is no load test, formal security audit, multi-tenant identity, project-level agent permissions, full MCP transport, actual model/provider execution, arbitrary repository execution, deployment engine, or public installation support. Git/filesystem writes are not part of the PostgreSQL transaction. Split comparisons highlight text; inspect the unified Git diff for exact end-of-file newline changes. See [operations](operations.md) for the resulting limits.
+Backup creation and package replacement were exercised; a full restore, disaster recovery and schema rollback were not drilled. There is no load benchmark or formal security audit. Multi-user/tenant authorization, arbitrary repository execution, provider execution and a general code-diff importer remain absent. Worktree/filesystem writes are not part of a PostgreSQL transaction. See [operations](operations.md) and [the vault/context contract](vault-and-context.md).

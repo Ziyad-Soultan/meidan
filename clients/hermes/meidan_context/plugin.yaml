@@ -1,0 +1,4 @@
+name: meidan-context
+version: "0.1.0"
+description: Load the published Meidan catalog into new Hermes sessions.
+author: Ziyad Soultan

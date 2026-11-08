@@ -1,73 +1,12 @@
 <div id="workspace" class="workspace-shell">
-  <aside class="sidebar">
-    <a class="wordmark" href="/"><span class="brand-mark">m</span> meidan</a>
-    <div class="workspace-label">
-      <span class="workspace-avatar">W</span><div>Your workspace<small>Local preview</small></div><span class="tiny-chevron">⌄</span>
-    </div>
-    <p class="nav-heading">WORKSPACE</p>
-    <nav class="primary-nav" aria-label="Workspace views">
-      <button
-        id="nav-board"
-        class={if @tab == "board", do: "active"}
-        phx-click="tab"
-        phx-value-tab="board"
-      ><span class="nav-icon">▥</span> Board</button>
-      <button
-        id="nav-calendar"
-        class={if @tab == "calendar", do: "active"}
-        phx-click="tab"
-        phx-value-tab="calendar"
-      ><span class="nav-icon">▦</span> Calendar</button>
-      <button
-        id="nav-documents"
-        class={if @tab == "documents", do: "active"}
-        phx-click="tab"
-        phx-value-tab="documents"
-      ><span class="nav-icon">▤</span> Documents</button>
-      <button
-        id="nav-reviews"
-        class={if @tab == "reviews", do: "active"}
-        phx-click="tab"
-        phx-value-tab="reviews"
-      ><span class="nav-icon">⇄</span>
-      Reviews
-      <span class="nav-count">{Enum.count(@drafts, &(&1.status in ["draft", "approved"]))}</span></button>
-      <button
-        id="nav-activity"
-        class={if @tab == "activity", do: "active"}
-        phx-click="tab"
-        phx-value-tab="activity"
-      ><span class="nav-icon">◷</span> Activity</button>
-    </nav>
-    <div class="nav-heading-row">
-      <p class="nav-heading">PROJECTS</p><button
-        id="new-project-button"
-        class="icon-button"
-        aria-label="New project"
-        phx-click="new_record"
-        phx-value-kind="project"
-      >+</button>
-    </div>
-    <div class="project-nav">
-      <button
-        :for={project <- @projects}
-        class={if project.id == @selected_project, do: "active"}
-        phx-click="select_project"
-        phx-value-id={project.id}
-      ><span class="project-dot"></span>{project.title}</button>
-      <p :if={@projects == []} class="small muted">No projects</p>
-    </div>
-    <div class="sidebar-bottom">
-      <button class="connect-button" phx-click="credentials"><span>⌘</span>
-      Connect an agent <span>↗</span></button>
-      <p class="local-status">
-        <span class="status-dot"></span> Local instance
-      </p>
-      <.form for={%{}} action={~p"/logout"}>
-        <button type="submit" class="signout">Sign out</button>
-      </.form>
-    </div>
-  </aside>
+  <.sidebar
+    projects={@projects}
+    selected_project={@selected_project}
+    area="workspace"
+    tab={@tab}
+    draft_count={Enum.count(@drafts, &(&1.status in ["draft", "approved"]))}
+    dirty={@editor_dirty or @project_dirty}
+  />
 
   <main class="main-content">
     <header class="topbar">
@@ -167,27 +106,30 @@
             class="task-card"
             data-due={task.effective_due_date}
           >
-            <p class="card-id">TASK <span>{short_id(task.id)}</span></p><h3>{task.title}</h3><p class="task-acceptance">
+            <p class="card-id">TASK <span>{short_id(task.id)}</span></p><h3>
+              <.link class="card-open-link" navigate={~p"/tasks/#{task.id}"}>{task.title}</.link>
+            </h3><p class="task-acceptance">
               {task.fields["acceptance"]}
-            </p><div class="card-meta">
+            </p><div class="card-tags">
+              <span
+                :for={tag <- task_tags(task, @records)}
+                class="tag-chip"
+                style={"--tag-color: #{tag.fields["color"] || "#dce9de"}"}
+              >{tag.title}</span><span
+                :if={task.fields["priority"] in ~w(high urgent)}
+                class="priority-chip"
+              >{task.fields["priority"]}</span>
+            </div><div class="card-meta">
               <span>◷ {date_label(task.effective_due_date)}</span><span
                 class="source-pill"
                 title={"Date source: #{task.date_source}"}
               >↗ linked</span>
             </div>
             <footer>
-              <span class="assignee"><span class="mini-avatar">{String.first(task.fields["owner"] || "U") || "U"}</span>{if task.fields[
-                                                                                                                              "owner"
-                                                                                                                            ] in [
-                                                                                                                              nil,
-                                                                                                                              ""
-                                                                                                                            ],
-                                                                                                                            do:
-                                                                                                                              "Unassigned",
-                                                                                                                            else:
-                                                                                                                              task.fields[
-                                                                                                                                "owner"
-                                                                                                                              ]}</span><form
+              <span class="assignee"><span class="mini-avatar">{String.first(task_owner(task, @records))}</span>{task_owner(
+                task,
+                @records
+              )}</span><form
                 id={"task-status-#{task.id}"}
                 phx-change="task_status"
               >
@@ -667,7 +609,7 @@
       </header><p class="muted">
         Create a credential for a tool or agent you already run. Meidan does not run or contact a model.
       </p><p class="permission-note">
-        Can read context and propose changes. Cannot approve, publish, or directly edit shared records.
+        Choose context-only access or read + propose. Neither can approve, publish, or directly edit shared records.
       </p><form id="token-form" phx-submit="create_token">
         <label for="token-name">Connection name</label><input
           id="token-name"
@@ -675,7 +617,12 @@
           placeholder="For example, Claude Code or Codex"
           required
           maxlength="100"
-        /><button class="button primary" type="submit">Create agent credential</button>
+        /><label for="token-access">Access</label><select
+          id="token-access"
+          name="credential[access]"
+        ><option value="propose">Read + propose</option><option value="context">
+          Context only
+        </option></select><button class="button primary" type="submit">Create agent credential</button>
       </form><section :if={@new_token} class="new-token">
         <strong>Copy this token now. It is shown only here.</strong><label
           for="new-agent-token"
@@ -693,7 +640,7 @@
           <div>
             <strong>{credential.name}</strong><small>{if credential.revoked_at,
               do: "Revoked",
-              else: "Read + propose"}</small>
+              else: if(credential.access == "context", do: "Context only", else: "Read + propose")}</small>
           </div><button
             :if={credential.revoked_at == nil}
             class="text-link danger"
